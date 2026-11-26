@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Registration Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Custom Print Styles for the Registration Slip */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-slip, #printable-slip * {
+        visibility: visible;
+      }
+      #printable-slip {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 20px;
+        background: white;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-indigo-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-indigo-700 p-2.5 rounded-lg border border-indigo-500">
+          <svg class="w-6 h-6 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Academic Registrar Office</h1>
+          <p class="text-xs text-indigo-200">Official Student Enrollment &amp; Registration Portal</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <button type="button" id="btn-edit-latest" class="px-3 py-1.5 text-xs font-medium bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-md transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          Edit Latest
+        </button>
+        <button type="button" id="btn-fill-sample" class="px-3 py-1.5 text-xs font-medium bg-indigo-800 hover:bg-indigo-700 text-indigo-100 border border-indigo-600 rounded-md transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          Fill Sample Data
+        </button>
+        <button type="button" id="btn-reset-top" class="px-3 py-1.5 text-xs font-medium bg-white/10 hover:bg-white/20 text-white rounded-md transition">
+          Reset Form
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+    <!-- Registration Form Card -->
+    <section id="form-section" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition-all">
+      <div id="form-header-bar" class="bg-slate-100/80 border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-2 transition-colors">
+        <div>
+          <h2 id="form-title" class="text-lg font-semibold text-slate-900">New Student Registration Form</h2>
+          <p id="form-subtitle" class="text-xs text-slate-500">Fields marked with <span class="text-red-500 font-semibold">*</span> are mandatory.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="form-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+            Academic Year 2026/2027 Open
+          </span>
+          <button type="button" id="btn-cancel-edit-top" class="hidden px-3 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium transition">
+            Cancel Edit
+          </button>
+        </div>
+      </div>
+
+      <form id="registration-form" novalidate class="p-6 sm:p-8 space-y-8">
+
+        <!-- Section 1: Personal Information -->
+        <div class="space-y-5">
+          <div class="border-b border-slate-200 pb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+            <h3 class="text-base font-semibold text-slate-800">Personal Information</h3>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- Profile Photo Uploader -->
+            <div class="lg:col-span-1 flex flex-col items-center justify-start bg-slate-50 p-4 rounded-xl border border-dashed border-slate-300">
+              <div class="relative w-28 h-28 rounded-full overflow-hidden bg-slate-200 border-2 border-white shadow-sm mb-3 flex items-center justify-center">
+                <img id="photo-preview" src="" alt="Student Photo" class="hidden w-full h-full object-cover" />
+                <svg id="photo-placeholder" class="w-12 h-12 text-slate-400" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                </svg>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label for="photo-input" class="cursor-pointer px-3 py-1.5 bg-white border border-slate-300 rounded-md text-xs font-medium text-slate-700 hover:bg-slate-50 shadow-xs transition">
+                  Upload Photo
+                </label>
+                <button type="button" id="btn-remove-photo" class="hidden px-2.5 py-1.5 bg-red-50 border border-red-200 rounded-md text-xs font-medium text-red-600 hover:bg-red-100 transition">
+                  Remove
+                </button>
+              </div>
+              <input type="file" id="photo-input" accept="image/png, image/jpeg, image/webp" class="hidden" />
+              <p class="text-[11px] text-slate-400 text-center mt-2">JPG, PNG or WEBP (Max 2MB)</p>
+              <p id="error-photo" class="text-xs text-red-600 mt-1 hidden text-center"></p>
+            </div>
+
+            <!-- Personal Fields -->
+            <div class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="firstName" class="block text-xs font-semibold text-slate-700 mb-1">First Name <span class="text-red-500">*</span></label>
+                <input type="text" id="firstName" name="firstName" required placeholder="e.g., Dawit"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+                <p id="error-firstName" class="text-xs text-red-600 mt-1 hidden"></p>
+              </div>
+
+              <div>
+                <label for="middleName" class="block text-xs font-semibold text-slate-700 mb-1">Middle Name</label>
+                <input type="text" id="middleName" name="middleName" placeholder="e.g., Tadesse"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+              </div>
+
+              <div>
+                <label for="lastName" class="block text-xs font-semibold text-slate-700 mb-1">Last Name <span class="text-red-500">*</span></label>
+                <input type="text" id="lastName" name="lastName" required placeholder="e.g., Bekele"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+                <p id="error-lastName" class="text-xs text-red-600 mt-1 hidden"></p>
+              </div>
+
+              <div>
+                <label for="studentId" class="block text-xs font-semibold text-slate-700 mb-1">Student ID <span class="text-red-500">*</span></label>
+                <div class="flex gap-1.5">
+                  <input type="text" id="studentId" name="studentId" required placeholder="STU-2026-0001"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+                  <button type="button" id="btn-gen-id" title="Auto-Generate ID"
+                    class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 shrink-0 transition">
+                    Auto
+                  </button>
+                </div>
+                <p id="error-studentId" class="text-xs text-red-600 mt-1 hidden"></p>
+              </div>
+
+              <div>
+                <label for="dob" class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth <span class="text-red-500">*</span></label>
+                <input type="date" id="dob" name="dob" required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+                <p id="error-dob" class="text-xs text-red-600 mt-1 hidden"></p>
+              </div>
+
+              <div>
+                <label for="gender" class="block text-xs font-semibold text-slate-700 mb-1">Gender <span class="text-red-500">*</span></label>
+                <select id="gender" name="gender" required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                  <option value="">Select Gender</option>
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Other">Other</option>
+                </select>
+                <p id="error-gender" class="text-xs text-red-600 mt-1 hidden"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Contact & Guardian Information -->
+        <div class="space-y-5">
+          <div class="border-b border-slate-200 pb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+            <h3 class="text-base font-semibold text-slate-800">Contact &amp; Guardian Information</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address <span class="text-red-500">*</span></label>
+              <input type="email" id="email" name="email" required placeholder="student@university.edu"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+              <p id="error-email" class="text-xs text-red-600 mt-1 hidden"></p>
+            </div>
+
+            <div>
+              <label for="phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number <span class="text-red-500">*</span></label>
+              <input type="tel" id="phone" name="phone" required placeholder="+251 911 234 567"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+              <p id="error-phone" class="text-xs text-red-600 mt-1 hidden"></p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="address" class="block text-xs font-semibold text-slate-700 mb-1">City / Residential Address <span class="text-red-500">*</span></label>
+              <input type="text" id="address" name="address" required placeholder="e.g., Kebele 04, Debre Birhan"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+              <p id="error-address" class="text-xs text-red-600 mt-1 hidden"></p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="guardianName" class="block text-xs font-semibold text-slate-700 mb-1">Emergency Contact / Guardian Name <span class="text-red-500">*</span></label>
+              <input type="text" id="guardianName" name="guardianName" required placeholder="Full Name of Parent or Guardian"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+              <p id="error-guardianName" class="text-xs text-red-600 mt-1 hidden"></p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="guardianPhone" class="block text-xs font-semibold text-slate-700 mb-1">Emergency Contact Phone <span class="text-red-500">*</span></label>
+              <input type="tel" id="guardianPhone" name="guardianPhone" required placeholder="+251 912 345 678"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+              <p id="error-guardianPhone" class="text-xs text-red-600 mt-1 hidden"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Academic Information -->
+        <div class="space-y-5">
+          <div class="border-b border-slate-200 pb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+            <h3 class="text-base font-semibold text-slate-800">Academic Information</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="department" class="block text-xs font-semibold text-slate-700 mb-1">Department / Program <span class="text-red-500">*</span></label>
+              <select id="department" name="department" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                <option value="">Select Department</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Software Engineering">Software Engineering</option>
+                <option value="Information Systems">Information Systems</option>
+                <option value="Electrical Engineering">Electrical Engineering</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+                <option value="Business Administration">Business Administration</option>
+                <option value="Accounting & Finance">Accounting &amp; Finance</option>
+                <option value="Medicine & Health Sciences">Medicine &amp; Health Sciences</option>
+              </select>
+              <p id="error-department" class="text-xs text-red-600 mt-1 hidden"></p>
+            </div>
+
+            <div>
+              <label for="degreeLevel" class="block text-xs font-semibold text-slate-700 mb-1">Degree Level <span class="text-red-500">*</span></label>
+              <select id="degreeLevel" name="degreeLevel" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                <option value="">Select Level</option>
+                <option value="Undergraduate (BSc/BA)">Undergraduate (BSc / BA)</option>
+                <option value="Postgraduate (MSc/MA)">Postgraduate (MSc / MA)</option>
+                <option value="Doctorate (PhD)">Doctorate (PhD)</option>
+                <option value="Diploma / TVET">Diploma / TVET</option>
+              </select>
+              <p id="error-degreeLevel" class="text-xs text-red-600 mt-1 hidden"></p>
+            </div>
+
+            <div>
+              <label for="academicYear" class="block text-xs font-semibold text-slate-700 mb-1">Academic Year / Semester <span class="text-red-500">*</span></label>
+              <select id="academicYear" name="academicYear" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                <option value="">Select Year &amp; Semester</option>
+                <option value="Year 1 - Semester I">Year 1 - Semester I</option>
+                <option value="Year 1 - Semester II">Year 1 - Semester II</option>
+                <option value="Year 2 - Semester I">Year 2 - Semester I</option>
+                <option value="Year 2 - Semester II">Year 2 - Semester II</option>
+                <option value="Year 3 - Semester I">Year 3 - Semester I</option>
+                <option value="Year 3 - Semester II">Year 3 - Semester II</option>
+                <option value="Year 4 - Semester I">Year 4 - Semester I</option>
+                <option value="Year 4 - Semester II">Year 4 - Semester II</option>
+              </select>
+              <p id="error-academicYear" class="text-xs text-red-600 mt-1 hidden"></p>
+            </div>
+          </div>
+
+          <!-- Enrollment Type Radio Cards -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Enrollment Type <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="relative flex items-center p-3.5 rounded-lg border border-slate-300 cursor-pointer hover:bg-slate-50 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 transition">
+                <input type="radio" name="enrollmentType" value="Regular" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500" checked />
+                <div class="ml-3">
+                  <span class="block text-sm font-medium text-slate-900">Regular</span>
+                  <span class="block text-xs text-slate-500">Full-time daytime classes</span>
+                </div>
+              </label>
+
+              <label class="relative flex items-center p-3.5 rounded-lg border border-slate-300 cursor-pointer hover:bg-slate-50 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 transition">
+                <input type="radio" name="enrollmentType" value="Evening / Extension" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500" />
+                <div class="ml-3">
+                  <span class="block text-sm font-medium text-slate-900">Evening / Extension</span>
+                  <span class="block text-xs text-slate-500">After-hours &amp; weekend schedule</span>
+                </div>
+              </label>
+
+              <label class="relative flex items-center p-3.5 rounded-lg border border-slate-300 cursor-pointer hover:bg-slate-50 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/50 transition">
+                <input type="radio" name="enrollmentType" value="Distance" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500" />
+                <div class="ml-3">
+                  <span class="block text-sm font-medium text-slate-900">Distance</span>
+                  <span class="block text-xs text-slate-500">Remote &amp; modular learning</span>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Declaration & Submit -->
+        <div class="pt-4 border-t border-slate-200 space-y-4">
+          <div class="flex items-start gap-2.5">
+            <input type="checkbox" id="declaration" name="declaration" required
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <label for="declaration" class="text-xs sm:text-sm text-slate-600">
+              I hereby declare that the information provided above is accurate and complete to the best of my knowledge. I agree to abide by the academic rules and regulations of the institution. <span class="text-red-500">*</span>
+            </label>
+          </div>
+          <p id="error-declaration" class="text-xs text-red-600 hidden"></p>
+
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+            <button type="button" id="btn-reset-bottom"
+              class="px-5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 transition">
+              Clear Form
+            </button>
+            <button type="submit" id="btn-submit-form"
+              class="px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-sm font-semibold text-white shadow-sm transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+              <span id="btn-submit-text">Complete Registration</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Registered Students Directory -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-semibold text-slate-900">Registered Students Directory</h2>
+            <span id="student-count-badge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-700">0</span>
+          </div>
+          <p class="text-xs text-slate-500">Click <strong>Edit</strong> on any student row to update their details.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="search-input" placeholder="Search by name or ID..."
+            class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="filter-dept"
+            class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">All Departments</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Software Engineering">Software Engineering</option>
+            <option value="Information Systems">Information Systems</option>
+            <option value="Electrical Engineering">Electrical Engineering</option>
+            <option value="Civil Engineering">Civil Engineering</option>
+            <option value="Business Administration">Business Administration</option>
+            <option value="Accounting & Finance">Accounting &amp; Finance</option>
+            <option value="Medicine & Health Sciences">Medicine &amp; Health Sciences</option>
+          </select>
+          <button type="button" id="btn-export-csv"
+            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <th class="py-3 px-4">Student</th>
+              <th class="py-3 px-4">Student ID</th>
+              <th class="py-3 px-4">Department &amp; Level</th>
+              <th class="py-3 px-4">Year / Mode</th>
+              <th class="py-3 px-4">Contact</th>
+              <th class="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="students-table-body" class="divide-y divide-slate-200 text-sm">
+            <!-- Rows injected by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Printable Registration Slip Modal -->
+  <div id="slip-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="printable-slip" class="bg-white rounded-xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <!-- Slip Header -->
+      <div class="bg-indigo-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold uppercase tracking-wider">Official Student Registration Slip</h3>
+          <p class="text-xs text-indigo-200">Academic Registrar Office &bull; Enrollment Confirmation</p>
+        </div>
+        <span id="slip-date" class="text-xs bg-indigo-800 px-2.5 py-1 rounded border border-indigo-600"></span>
+      </div>
+
+      <!-- Slip Body -->
+      <div class="p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 pb-4 border-b border-slate-200">
+          <img id="slip-photo" src="" alt="Student Photo" class="w-20 h-20 rounded-lg object-cover border border-slate-300 bg-slate-100" />
+          <div class="text-center sm:text-left flex-1">
+            <h4 id="slip-fullname" class="text-lg font-bold text-slate-900"></h4>
+            <p id="slip-id" class="text-sm font-mono font-semibold text-indigo-600"></p>
+            <p id="slip-program" class="text-xs text-slate-600 mt-1"></p>
+          </div>
+          <div class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
+            REGISTERED
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-y-3 gap-x-6 text-xs">
+          <div>
+            <span class="text-slate-400 block">Date of Birth</span>
+            <span id="slip-dob" class="font-semibold text-slate-800"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Gender</span>
+            <span id="slip-gender" class="font-semibold text-slate-800"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Academic Year &amp; Semester</span>
+            <span id="slip-year" class="font-semibold text-slate-800"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Enrollment Mode</span>
+            <span id="slip-mode" class="font-semibold text-slate-800"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Email Address</span>
+            <span id="slip-email" class="font-semibold text-slate-800"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Phone Number</span>
+            <span id="slip-phone" class="font-semibold text-slate-800"></span>
+          </div>
+          <div class="col-span-2">
+            <span class="text-slate-400 block">Residential Address</span>
+            <span id="slip-address" class="font-semibold text-slate-800"></span>
+          </div>
+          <div class="col-span-2 pt-2 border-t border-slate-100">
+            <span class="text-slate-400 block">Emergency Contact / Guardian</span>
+            <span id="slip-guardian" class="font-semibold text-slate-800"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slip Footer Actions -->
+      <div class="no-print bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button type="button" id="btn-edit-from-slip" class="px-4 py-2 rounded-lg border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition">
+          Edit Information
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-close-slip" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-100">
+            Close
+          </button>
+          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold text-white flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Print Registration Slip
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">Delete Student Record?</h3>
+      <p class="text-xs text-slate-600">Are you sure you want to remove <span id="delete-student-name" class="font-semibold text-slate-800"></span> from the directory? This action cannot be undone.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="btn-cancel-delete" class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50">
+          Cancel
+        </button>
+        <button type="button" id="btn-confirm-delete" class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-semibold text-white">
+          Delete Record
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State Management
+    const STORAGE_KEY = 'registered_students_v1';
+    let students = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let currentPhotoDataUrl = '';
+    let sampleIndex = 0;
+    let pendingDeleteId = null;
+    let editingRecordId = null;
+    let currentSlipStudentId = null;
+
+    const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%2394a3b8' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23e2e8f0'/%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E";
+
+    const SAMPLE_PROFILES = [
+      {
+        firstName: 'Selamawit',
+        middleName: 'Girma',
+        lastName: 'Alemu',
+        dob: '2004-05-14',
+        gender: 'Female',
+        email: 'selamawit.alemu@university.edu',
+        phone: '+251 911 458 920',
+        address: 'Kebele 07, Debre Birhan',
+        guardianName: 'Girma Alemu',
+        guardianPhone: '+251 911 223 344',
+        department: 'Software Engineering',
+        degreeLevel: 'Undergraduate (BSc/BA)',
+        academicYear: 'Year 2 - Semester I',
+        enrollmentType: 'Regular'
+      },
+      {
+        firstName: 'Abel',
+        middleName: 'Tesfaye',
+        lastName: 'Mekonnen',
+        dob: '2003-11-02',
+        gender: 'Male',
+        email: 'abel.mekonnen@university.edu',
+        phone: '+251 922 781 304',
+        address: 'Bole Sub-city, Addis Ababa',
+        guardianName: 'Tesfaye Mekonnen',
+        guardianPhone: '+251 911 998 877',
+        department: 'Computer Science',
+        degreeLevel: 'Undergraduate (BSc/BA)',
+        academicYear: 'Year 3 - Semester I',
+        enrollmentType: 'Regular'
+      },
+      {
+        firstName: 'Hanna',
+        middleName: 'Kebede',
+        lastName: 'Tadesse',
+        dob: '2000-08-23',
+        gender: 'Female',
+        email: 'hanna.tadesse@university.edu',
+        phone: '+251 933 612 009',
+        address: 'Kebele 02, Shewarobit',
+        guardianName: 'Kebede Tadesse',
+        guardianPhone: '+251 912 445 566',
+        department: 'Business Administration',
+        degreeLevel: 'Postgraduate (MSc/MA)',
+        academicYear: 'Year 1 - Semester II',
+        enrollmentType: 'Evening / Extension'
+      }
+    ];
+
+    // DOM Elements
+    const form = document.getElementById('registration-form');
+    const formSection = document.getElementById('form-section');
+    const formHeaderBar = document.getElementById('form-header-bar');
+    const formTitle = document.getElementById('form-title');
+    const formSubtitle = document.getElementById('form-subtitle');
+    const formStatusBadge = document.getElementById('form-status-badge');
+    const btnCancelEditTop = document.getElementById('btn-cancel-edit-top');
+    const btnSubmitForm = document.getElementById('btn-submit-form');
+    const btnSubmitText = document.getElementById('btn-submit-text');
+    const btnResetBottom = document.getElementById('btn-reset-bottom');
+    const btnEditLatest = document.getElementById('btn-edit-latest');
+
+    const photoInput = document.getElementById('photo-input');
+    const photoPreview = document.getElementById('photo-preview');
+    const photoPlaceholder = document.getElementById('photo-placeholder');
+    const btnRemovePhoto = document.getElementById('btn-remove-photo');
+
+    const studentsTableBody = document.getElementById('students-table-body');
+    const studentCountBadge = document.getElementById('student-count-badge');
+    const searchInput = document.getElementById('search-input');
+    const filterDept = document.getElementById('filter-dept');
+
+    // Generate Unique Student ID
+    function generateStudentId() {
+      const year = new Date().getFullYear();
+      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      return `STU-${year}-${randomNum}`;
+    }
+
+    document.getElementById('btn-gen-id').addEventListener('click', () => {
+      document.getElementById('studentId').value = generateStudentId();
+      clearFieldError('studentId');
+    });
+
+    // Photo Helpers
+    function setPhotoPreview(dataUrl) {
+      if (dataUrl && dataUrl !== DEFAULT_AVATAR) {
+        currentPhotoDataUrl = dataUrl;
+        photoPreview.src = dataUrl;
+        photoPreview.classList.remove('hidden');
+        photoPlaceholder.classList.add('hidden');
+        btnRemovePhoto.classList.remove('hidden');
+      } else {
+        currentPhotoDataUrl = '';
+        photoPreview.src = '';
+        photoPreview.classList.add('hidden');
+        photoPlaceholder.classList.remove('hidden');
+        btnRemovePhoto.classList.add('hidden');
+        photoInput.value = '';
+      }
+    }
+
+    btnRemovePhoto.addEventListener('click', () => setPhotoPreview(''));
+
+    // Photo Upload & Preview
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      const errorEl = document.getElementById('error-photo');
+      errorEl.classList.add('hidden');
+
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        errorEl.textContent = 'Please select a valid image file.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      if (file.size > 2 * 1024 * 1024) {
+        errorEl.textContent = 'Image must be smaller than 2MB.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => setPhotoPreview(event.target.result);
+      reader.readAsDataURL(file);
+    });
+
+    // Enter Edit Mode
+    window.editStudent = function(id) {
+      const student = students.find(s => s.id === id);
+      if (!student) return;
+
+      editingRecordId = student.id;
+
+      // Populate form fields
+      document.getElementById('firstName').value = student.firstName;
+      document.getElementById('middleName').value = student.middleName || '';
+      document.getElementById('lastName').value = student.lastName;
+      document.getElementById('studentId').value = student.studentId;
+      document.getElementById('dob').value = student.dob;
+      document.getElementById('gender').value = student.gender;
+      document.getElementById('email').value = student.email;
+      document.getElementById('phone').value = student.phone;
+      document.getElementById('address').value = student.address;
+      document.getElementById('guardianName').value = student.guardianName;
+      document.getElementById('guardianPhone').value = student.guardianPhone;
+      document.getElementById('department').value = student.department;
+      document.getElementById('degreeLevel').value = student.degreeLevel;
+      document.getElementById('academicYear').value = student.academicYear;
+
+      const radio = document.querySelector(`input[name="enrollmentType"][value="${student.enrollmentType}"]`);
+      if (radio) radio.checked = true;
+
+      setPhotoPreview(student.photo);
+      document.getElementById('declaration').checked = true;
+      clearAllErrors();
+
+      // Switch UI to Edit Mode
+      formSection.classList.remove('border-slate-200');
+      formSection.classList.add('border-amber-400', 'ring-2', 'ring-amber-200');
+      formHeaderBar.classList.remove('bg-slate-100/80');
+      formHeaderBar.classList.add('bg-amber-50');
+      formTitle.textContent = `Editing Student: ${student.firstName} ${student.lastName}`;
+      formSubtitle.textContent = `Updating record for Student ID ${student.studentId}. Click "Save Changes" when finished.`;
+      formStatusBadge.textContent = 'Edit Mode Active';
+      formStatusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-200 text-amber-900';
+      btnCancelEditTop.classList.remove('hidden');
+
+      btnSubmitForm.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+      btnSubmitForm.classList.add('bg-amber-600', 'hover:bg-amber-700');
+      btnSubmitText.textContent = 'Save Changes';
+      btnResetBottom.textContent = 'Cancel Edit';
+
+      formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    // Edit Latest Student Button in Header
+    btnEditLatest.addEventListener('click', () => {
+      if (students.length > 0) {
+        editStudent(students[0].id);
+      }
+    });
+
+    function updateEditLatestButton() {
+      btnEditLatest.disabled = students.length === 0;
+      btnEditLatest.classList.toggle('opacity-50', students.length === 0);
+      btnEditLatest.classList.toggle('cursor-not-allowed', students.length === 0);
+    }
+
+    // Exit Edit Mode & Reset Form
+    function resetForm() {
+      editingRecordId = null;
+      form.reset();
+      setPhotoPreview('');
+      clearAllErrors();
+
+      // Restore Create Mode UI
+      formSection.classList.add('border-slate-200');
+      formSection.classList.remove('border-amber-400', 'ring-2', 'ring-amber-200');
+      formHeaderBar.classList.add('bg-slate-100/80');
+      formHeaderBar.classList.remove('bg-amber-50');
+      formTitle.textContent = 'New Student Registration Form';
+      formSubtitle.innerHTML = 'Fields marked with <span class="text-red-500 font-semibold">*</span> are mandatory.';
+      formStatusBadge.textContent = 'Academic Year 2026/2027 Open';
+      formStatusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800';
+      btnCancelEditTop.classList.add('hidden');
+
+      btnSubmitForm.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+      btnSubmitForm.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+      btnSubmitText.textContent = 'Complete Registration';
+      btnResetBottom.textContent = 'Clear Form';
+    }
+
+    document.getElementById('btn-reset-top').addEventListener('click', resetForm);
+    document.getElementById('btn-reset-bottom').addEventListener('click', resetForm);
+    btnCancelEditTop.addEventListener('click', resetForm);
+
+    // Fill Sample Data
+    document.getElementById('btn-fill-sample').addEventListener('click', () => {
+      if (editingRecordId) resetForm();
+
+      const sample = SAMPLE_PROFILES[sampleIndex % SAMPLE_PROFILES.length];
+      sampleIndex++;
+
+      document.getElementById('firstName').value = sample.firstName;
+      document.getElementById('middleName').value = sample.middleName;
+      document.getElementById('lastName').value = sample.lastName;
+      document.getElementById('studentId').value = generateStudentId();
+      document.getElementById('dob').value = sample.dob;
+      document.getElementById('gender').value = sample.gender;
+      document.getElementById('email').value = sample.email;
+      document.getElementById('phone').value = sample.phone;
+      document.getElementById('address').value = sample.address;
+      document.getElementById('guardianName').value = sample.guardianName;
+      document.getElementById('guardianPhone').value = sample.guardianPhone;
+      document.getElementById('department').value = sample.department;
+      document.getElementById('degreeLevel').value = sample.degreeLevel;
+      document.getElementById('academicYear').value = sample.academicYear;
+
+      const radio = document.querySelector(`input[name="enrollmentType"][value="${sample.enrollmentType}"]`);
+      if (radio) radio.checked = true;
+
+      document.getElementById('declaration').checked = true;
+      clearAllErrors();
+    });
+
+    // Validation Logic
+    function showFieldError(fieldId, message) {
+      const input = document.getElementById(fieldId);
+      const errorEl = document.getElementById(`error-${fieldId}`);
+      if (input) {
+        input.classList.add('border-red-500', 'focus:ring-red-500');
+        input.classList.remove('border-slate-300', 'focus:ring-indigo-500');
+      }
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    function clearFieldError(fieldId) {
+      const input = document.getElementById(fieldId);
+      const errorEl = document.getElementById(`error-${fieldId}`);
+      if (input) {
+        input.classList.remove('border-red-500', 'focus:ring-red-500');
+        input.classList.add('border-slate-300', 'focus:ring-indigo-500');
+      }
+      if (errorEl) {
+        errorEl.classList.add('hidden');
+      }
+    }
+
+    function clearAllErrors() {
+      document.querySelectorAll('[id^="error-"]').forEach(el => el.classList.add('hidden'));
+      form.querySelectorAll('input, select').forEach(el => {
+        el.classList.remove('border-red-500', 'focus:ring-red-500');
+        el.classList.add('border-slate-300');
+      });
+    }
+
+    function validateForm() {
+      clearAllErrors();
+      let isValid = true;
+      let firstInvalidEl = null;
+
+      const requiredFields = [
+        { id: 'firstName', label: 'First name is required' },
+        { id: 'lastName', label: 'Last name is required' },
+        { id: 'studentId', label: 'Student ID is required' },
+        { id: 'dob', label: 'Date of birth is required' },
+        { id: 'gender', label: 'Please select a gender' },
+        { id: 'email', label: 'Valid email address is required' },
+        { id: 'phone', label: 'Phone number is required' },
+        { id: 'address', label: 'Residential address is required' },
+        { id: 'guardianName', label: 'Emergency contact name is required' },
+        { id: 'guardianPhone', label: 'Emergency contact phone is required' },
+        { id: 'department', label: 'Please select a department' },
+        { id: 'degreeLevel', label: 'Please select a degree level' },
+        { id: 'academicYear', label: 'Please select an academic year' }
+      ];
+
+      requiredFields.forEach(field => {
+        const el = document.getElementById(field.id);
+        const val = el.value.trim();
+        if (!val) {
+          showFieldError(field.id, field.label);
+          isValid = false;
+          if (!firstInvalidEl) firstInvalidEl = el;
+        }
+      });
+
+      // Email format check
+      const emailEl = document.getElementById('email');
+      if (emailEl.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) {
+        showFieldError('email', 'Please enter a valid email address');
+        isValid = false;
+        if (!firstInvalidEl) firstInvalidEl = emailEl;
+      }
+
+      // Duplicate Student ID check (ignore the record currently being edited)
+      const studentIdEl = document.getElementById('studentId');
+      const duplicateExists = students.some(s =>
+        s.id !== editingRecordId &&
+        s.studentId.toLowerCase() === studentIdEl.value.trim().toLowerCase()
+      );
+      if (studentIdEl.value.trim() && duplicateExists) {
+        showFieldError('studentId', 'This Student ID is already assigned to another student');
+        isValid = false;
+        if (!firstInvalidEl) firstInvalidEl = studentIdEl;
+      }
+
+      // Declaration checkbox
+      const declEl = document.getElementById('declaration');
+      if (!declEl.checked) {
+        showFieldError('declaration', 'You must accept the declaration before submitting');
+        isValid = false;
+        if (!firstInvalidEl) firstInvalidEl = declEl;
+      }
+
+      if (firstInvalidEl) {
+        firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalidEl.focus();
+      }
+
+      return isValid;
+    }
+
+    // Clear inline error as user types/changes input
+    form.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', () => clearFieldError(el.id));
+      el.addEventListener('change', () => clearFieldError(el.id));
+    });
+
+    // Form Submit Handler (Handles both Create and Update)
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validateForm()) return;
+
+      const enrollmentType = document.querySelector('input[name="enrollmentType"]:checked')?.value || 'Regular';
+
+      const formData = {
+        firstName: document.getElementById('firstName').value.trim(),
+        middleName: document.getElementById('middleName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        studentId: document.getElementById('studentId').value.trim(),
+        dob: document.getElementById('dob').value,
+        gender: document.getElementById('gender').value,
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        guardianName: document.getElementById('guardianName').value.trim(),
+        guardianPhone: document.getElementById('guardianPhone').value.trim(),
+        department: document.getElementById('department').value,
+        degreeLevel: document.getElementById('degreeLevel').value,
+        academicYear: document.getElementById('academicYear').value,
+        enrollmentType,
+        photo: currentPhotoDataUrl || DEFAULT_AVATAR
+      };
+
+      let savedStudent;
+
+      if (editingRecordId) {
+        // Update existing student record
+        const index = students.findIndex(s => s.id === editingRecordId);
+        if (index !== -1) {
+          students[index] = {
+            ...students[index],
+            ...formData
+          };
+          savedStudent = students[index];
+        }
+      } else {
+        // Create new student record
+        savedStudent = {
+          id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(),
+          ...formData,
+          registeredAt: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+        };
+        students.unshift(savedStudent);
+      }
+
+      saveStudents();
+      renderStudents();
+      resetForm();
+      if (savedStudent) openSlipModal(savedStudent);
+    });
+
+    // Save to LocalStorage
+    function saveStudents() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    }
+
+    // Render Directory Table
+    function renderStudents() {
+      const query = searchInput.value.trim().toLowerCase();
+      const deptFilter = filterDept.value;
+
+      const filtered = students.filter(s => {
+        const fullName = `${s.firstName} ${s.middleName} ${s.lastName}`.toLowerCase();
+        const matchesQuery = fullName.includes(query) || s.studentId.toLowerCase().includes(query);
+        const matchesDept = !deptFilter || s.department === deptFilter;
+        return matchesQuery && matchesDept;
+      });
+
+      studentCountBadge.textContent = students.length;
+      updateEditLatestButton();
+
+      if (filtered.length === 0) {
+        studentsTableBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
+              ${students.length === 0
+                ? 'No students registered yet. Fill out the form above to register a student.'
+                : 'No matching student records found.'}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      studentsTableBody.innerHTML = filtered.map(s => {
+        const fullName = [s.firstName, s.middleName, s.lastName].filter(Boolean).join(' ');
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-3">
+                <img src="${s.photo}" alt="${fullName}" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />
+                <div>
+                  <div class="font-semibold text-slate-900 text-xs sm:text-sm">${fullName}</div>
+                  <div class="text-[11px] text-slate-500">${s.gender} &bull; DOB: ${s.dob}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4 font-mono text-xs font-semibold text-indigo-700">${s.studentId}</td>
+            <td class="py-3 px-4">
+              <div class="text-xs font-medium text-slate-800">${s.department}</div>
+              <div class="text-[11px] text-slate-500">${s.degreeLevel}</div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="text-xs text-slate-800">${s.academicYear}</div>
+              <span class="inline-block mt-0.5 px-2 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-700">${s.enrollmentType}</span>
+            </td>
+            <td class="py-3 px-4">
+              <div class="text-xs text-slate-800">${s.email}</div>
+              <div class="text-[11px] text-slate-500">${s.phone}</div>
+            </td>
+            <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+              <button type="button" onclick="viewStudentSlip('${s.id}')"
+                class="px-2.5 py-1 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-medium transition">
+                View Slip
+              </button>
+              <button type="button" onclick="editStudent('${s.id}')"
+                class="px-2.5 py-1 rounded border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-medium transition">
+                Edit
+              </button>
+              <button type="button" onclick="promptDelete('${s.id}')"
+                class="px-2.5 py-1 rounded border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium transition">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    searchInput.addEventListener('input', renderStudents);
+    filterDept.addEventListener('change', renderStudents);
+
+    // Registration Slip Modal Controls
+    const slipModal = document.getElementById('slip-modal');
+
+    function openSlipModal(student) {
+      currentSlipStudentId = student.id;
+      const fullName = [student.firstName, student.middleName, student.lastName].filter(Boolean).join(' ');
+      document.getElementById('slip-photo').src = student.photo;
+      document.getElementById('slip-fullname').textContent = fullName;
+      document.getElementById('slip-id').textContent = `ID: ${student.studentId}`;
+      document.getElementById('slip-program').textContent = `${student.department} (${student.degreeLevel})`;
+      document.getElementById('slip-date').textContent = `Issued: ${student.registeredAt}`;
+      document.getElementById('slip-dob').textContent = student.dob;
+      document.getElementById('slip-gender').textContent = student.gender;
+      document.getElementById('slip-year').textContent = student.academicYear;
+      document.getElementById('slip-mode').textContent = student.enrollmentType;
+      document.getElementById('slip-email').textContent = student.email;
+      document.getElementById('slip-phone').textContent = student.phone;
+      document.getElementById('slip-address').textContent = student.address;
+      document.getElementById('slip-guardian').textContent = `${student.guardianName} (${student.guardianPhone})`;
+
+      slipModal.classList.remove('hidden');
+    }
+
+    window.viewStudentSlip = function(id) {
+      const student = students.find(s => s.id === id);
+      if (student) openSlipModal(student);
+    };
+
+    document.getElementById('btn-edit-from-slip').addEventListener('click', () => {
+      slipModal.classList.add('hidden');
+      if (currentSlipStudentId) editStudent(currentSlipStudentId);
+    });
+
+    document.getElementById('btn-close-slip').addEventListener('click', () => {
+      slipModal.classList.add('hidden');
+    });
+
+    slipModal.addEventListener('click', (e) => {
+      if (e.target === slipModal) slipModal.classList.add('hidden');
+    });
+
+    // Delete Modal Controls
+    const deleteModal = document.getElementById('delete-modal');
+
+    window.promptDelete = function(id) {
+      const student = students.find(s => s.id === id);
+      if (!student) return;
+      pendingDeleteId = id;
+      document.getElementById('delete-student-name').textContent = `${student.firstName} ${student.lastName} (${student.studentId})`;
+      deleteModal.classList.remove('hidden');
+    };
+
+    document.getElementById('btn-cancel-delete').addEventListener('click', () => {
+      pendingDeleteId = null;
+      deleteModal.classList.add('hidden');
+    });
+
+    document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+      if (pendingDeleteId) {
+        if (editingRecordId === pendingDeleteId) resetForm();
+        students = students.filter(s => s.id !== pendingDeleteId);
+        saveStudents();
+        renderStudents();
+      }
+      pendingDeleteId = null;
+      deleteModal.classList.add('hidden');
+    });
+
+    // Export CSV
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      if (students.length === 0) return;
+
+      const headers = [
+        'Student ID', 'First Name', 'Middle Name', 'Last Name', 'Date of Birth',
+        'Gender', 'Email', 'Phone', 'Address', 'Guardian Name', 'Guardian Phone',
+        'Department', 'Degree Level', 'Academic Year', 'Enrollment Type', 'Registered Date'
+      ];
+
+      const rows = students.map(s => [
+        s.studentId, s.firstName, s.middleName, s.lastName, s.dob,
+        s.gender, s.email, s.phone, s.address, s.guardianName, s.guardianPhone,
+        s.department, s.degreeLevel, s.academicYear, s.enrollmentType, s.registeredAt
+      ].map(val => `"${String(val || '').replace(/"/g, '""')}"`).join(','));
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `registered_students_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Initial Render
+    renderStudents();
+  </script>
+</body>
+</html>
